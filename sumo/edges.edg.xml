@@ -1,0 +1,42 @@
+<edges>
+
+    <!-- Horizontal internal roads -->
+    <edge id="J16_J15" from="J16" to="J15" numLanes="1" speed="13.9"/>
+    <edge id="J15_J16" from="J15" to="J16" numLanes="1" speed="13.9"/>
+
+    <edge id="J19_J20" from="J19" to="J20" numLanes="1" speed="13.9"/>
+    <edge id="J20_J19" from="J20" to="J19" numLanes="1" speed="13.9"/>
+
+    <!-- Vertical internal roads -->
+    <edge id="J16_J19" from="J16" to="J19" numLanes="1" speed="13.9"/>
+    <edge id="J19_J16" from="J19" to="J16" numLanes="1" speed="13.9"/>
+
+    <edge id="J15_J20" from="J15" to="J20" numLanes="1" speed="13.9"/>
+    <edge id="J20_J15" from="J20" to="J15" numLanes="1" speed="13.9"/>
+
+    <!-- External roads -->
+    <edge id="N1_J16" from="N1" to="J16" numLanes="1" speed="13.9"/>
+    <edge id="J16_N1" from="J16" to="N1" numLanes="1" speed="13.9"/>
+
+    <edge id="N2_J15" from="N2" to="J15" numLanes="1" speed="13.9"/>
+    <edge id="J15_N2" from="J15" to="N2" numLanes="1" speed="13.9"/>
+
+    <edge id="W1_J16" from="W1" to="J16" numLanes="1" speed="13.9"/>
+    <edge id="J16_W1" from="J16" to="W1" numLanes="1" speed="13.9"/>
+
+    <edge id="W3_J19" from="W3" to="J19" numLanes="1" speed="13.9"/>
+    <edge id="J19_W3" from="J19" to="W3" numLanes="1" speed="13.9"/>
+
+    <edge id="J15_E1" from="J15" to="E1" numLanes="1" speed="13.9"/>
+    <edge id="E1_J15" from="E1" to="J15" numLanes="1" speed="13.9"/>
+
+    <edge id="J20_E3" from="J20" to="E3" numLanes="1" speed="13.9"/>
+    <edge id="E3_J20" from="E3" to="J20" numLanes="1" speed="13.9"/>
+
+    <edge id="S1_J19" from="S1" to="J19" numLanes="1" speed="13.9"/>
+    <edge id="J19_S1" from="J19" to="S1" numLanes="1" speed="13.9"/>
+
+    <edge id="S2_J20" from="S2" to="J20" numLanes="1" speed="13.9"/>
+    <edge id="J20_S2" from="J20" to="S2" numLanes="1" speed="13.9"/>
+
+</edges>

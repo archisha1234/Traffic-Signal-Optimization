@@ -1,0 +1,15 @@
+<viewsettings>
+    <scheme name="standard">
+        <junctions 
+            junctionName_show="1" 
+            junctionName_size="28.00" 
+            junctionName_color="yellow" 
+            junctionName_constantSize="1"
+            tlsPhaseIndex_show="1" 
+            tlsPhaseIndex_size="32.00" 
+            tlsPhaseIndex_color="white"
+            tlsPhaseIndex_constantSize="1"/>
+    </scheme>
+    <viewport zoom="140" x="100.0" y="75.0"/>
+    <delay value="20"/>
+</viewsettings>

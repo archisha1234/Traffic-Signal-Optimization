@@ -1,0 +1,37 @@
+{
+    "E1_UNPROTECTED_GAT": {
+        "config": "E1_UNPROTECTED_GAT",
+        "completed_vehicles": 1545,
+        "average_waiting_time": 162.55,
+        "average_queue_length": 20.31,
+        "steps": 1800
+    },
+    "E2_COMM_TIMEOUT_ONLY": {
+        "config": "E2_COMM_TIMEOUT_ONLY",
+        "completed_vehicles": 1575,
+        "average_waiting_time": 181.23,
+        "average_queue_length": 23.18,
+        "steps": 1800
+    },
+    "E3_UNCERTAINTY_AWARE": {
+        "config": "E3_UNCERTAINTY_AWARE",
+        "completed_vehicles": 1549,
+        "average_waiting_time": 148.9,
+        "average_queue_length": 20.56,
+        "steps": 1800
+    },
+    "E4_SENSOR_RECON_ONLY": {
+        "config": "E4_SENSOR_RECON_ONLY",
+        "completed_vehicles": 1550,
+        "average_waiting_time": 153.19,
+        "average_queue_length": 20.59,
+        "steps": 1800
+    },
+    "E5_COMBINED_SELF_HEALING": {
+        "config": "E5_COMBINED_SELF_HEALING",
+        "completed_vehicles": 1573,
+        "average_waiting_time": 146.8,
+        "average_queue_length": 21.41,
+        "steps": 1800
+    }
+}

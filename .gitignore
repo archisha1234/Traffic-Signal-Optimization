@@ -1,0 +1,92 @@
+# ==============================================================================
+# Byte-compiled / optimized / DLL files
+# ==============================================================================
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# ==============================================================================
+# Environments, Secrets & Credentials
+# ==============================================================================
+traffic_env/
+venv/
+env/
+ENV/
+.env
+.env.local
+.env.*.local
+*.env
+secrets.h
+esp32_firmware/**/secrets.h
+.venv
+
+# ==============================================================================
+# Local Documents & Generated Reports
+# ==============================================================================
+docs/
+*.docx
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# ==============================================================================
+# IDEs and Editors
+# ==============================================================================
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.directory
+.project
+.settings/
+
+# ==============================================================================
+# OS Generated Files
+# ==============================================================================
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+ehthumbs_vista.db
+*.stackdump
+[Dd]esktop.ini
+$RECYCLE.BIN/
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+
+# ==============================================================================
+# Logs, Diagnostics & Temp Files
+# ==============================================================================
+*.log
+*.tmp
+*.bak
+*.swp
+temp/
+scratch/
+
+# ==============================================================================
+# Embedded Hardware / Arduino Build Artifacts
+# ==============================================================================
+.arduino/
+*.bin
+*.elf
+*.hex
+build/

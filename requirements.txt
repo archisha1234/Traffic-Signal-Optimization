@@ -1,0 +1,20 @@
+# Core Deep Learning & Graph Neural Networks
+torch>=2.0.0
+torch-geometric>=2.4.0
+
+# Traffic Simulation & TraCI API
+traci>=1.20.0
+sumolib>=1.20.0
+
+# Hardware Communication & IoT Telemetry
+pyserial>=3.5
+
+# Numerical Computation & Data Handling
+numpy>=1.24.0
+pandas>=2.0.0
+
+# Data Visualization & Plotting
+matplotlib>=3.7.0
+
+# Document & Report Generation
+python-docx>=1.0.0

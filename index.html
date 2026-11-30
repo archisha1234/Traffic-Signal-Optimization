@@ -1,0 +1,1097 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trust-Aware Self-Healing Graph Neural Traffic Control</title>
+  <style>
+    :root {
+      --bg-primary: #0a0e17;
+      --bg-secondary: #131b2e;
+      --bg-card: #182238;
+      --border-color: #233152;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent-blue: #38bdf8;
+      --accent-green: #22c55e;
+      --accent-yellow: #eab308;
+      --accent-red: #ef4444;
+      --accent-orange: #f97316;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-primary);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background-color: var(--bg-secondary);
+      border-bottom: 1px solid var(--border-color);
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .header-title h1 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-main);
+    }
+
+    .header-title p {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-top: 0.2rem;
+    }
+
+    .header-links {
+      display: flex;
+      gap: 0.75rem;
+      align-items: center;
+    }
+
+    .badge {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.25rem 0.6rem;
+      border-radius: 9999px;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent-blue);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+
+    .btn-github {
+      background-color: #24292e;
+      color: #fff;
+      text-decoration: none;
+      padding: 0.4rem 0.85rem;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      border: 1px solid #444d56;
+      transition: background 0.2s;
+    }
+
+    .btn-github:hover {
+      background-color: #2f363d;
+    }
+
+    main {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 380px;
+      gap: 1.25rem;
+      padding: 1.25rem 2rem;
+      max-width: 1600px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    @media (max-width: 1024px) {
+      main {
+        grid-template-columns: 1fr;
+        padding: 1rem;
+      }
+    }
+
+    .simulation-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .canvas-card {
+      background-color: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .canvas-header {
+      padding: 0.75rem 1rem;
+      background: rgba(0,0,0,0.2);
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .canvas-header h2 {
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+
+    .status-pill {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.2rem 0.5rem;
+      border-radius: 4px;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .status-pill::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .status-safe {
+      background: rgba(34, 197, 94, 0.15);
+      color: var(--accent-green);
+    }
+
+    .status-degraded {
+      background: rgba(234, 179, 8, 0.15);
+      color: var(--accent-yellow);
+    }
+
+    .status-fallback {
+      background: rgba(239, 68, 68, 0.15);
+      color: var(--accent-red);
+    }
+
+    #simCanvas {
+      width: 100%;
+      height: 480px;
+      background: #0d131f;
+      display: block;
+    }
+
+    .phase-controls {
+      background-color: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .phase-timeline {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 0.5rem;
+    }
+
+    .phase-btn {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      color: var(--text-muted);
+      padding: 0.6rem 0.4rem;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.2s;
+    }
+
+    .phase-btn:hover {
+      border-color: var(--accent-blue);
+      color: var(--text-main);
+    }
+
+    .phase-btn.active {
+      background: rgba(56, 189, 248, 0.15);
+      border-color: var(--accent-blue);
+      color: var(--accent-blue);
+    }
+
+    .phase-desc {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      background: var(--bg-card);
+      padding: 0.6rem 0.85rem;
+      border-radius: 6px;
+      border-left: 3px solid var(--accent-blue);
+      min-height: 42px;
+      display: flex;
+      align-items: center;
+    }
+
+    .playback-bar {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .play-btn {
+      background-color: var(--accent-blue);
+      color: #04101e;
+      border: none;
+      padding: 0.45rem 1rem;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 0.8rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: opacity 0.2s;
+    }
+
+    .play-btn:hover {
+      opacity: 0.9;
+    }
+
+    .action-btn-hand {
+      background: linear-gradient(135deg, #f97316, #ea580c);
+      color: #fff;
+      border: none;
+      padding: 0.45rem 1rem;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 0.8rem;
+      cursor: pointer;
+      margin-left: auto;
+      transition: transform 0.1s, opacity 0.2s;
+    }
+
+    .action-btn-hand:active {
+      transform: scale(0.97);
+    }
+
+    .telemetry-sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .card {
+      background-color: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 1rem;
+    }
+
+    .card-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 0.85rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Hardware Node Box */
+    .hardware-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 0.85rem;
+    }
+
+    .led-row {
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      padding: 0.75rem 0;
+      background: #080d16;
+      border-radius: 6px;
+      margin-bottom: 0.75rem;
+    }
+
+    .led-indicator {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .led-light {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #222;
+      border: 2px solid #333;
+      transition: all 0.15s ease;
+    }
+
+    .led-light.active.red {
+      background: #ef4444;
+      border-color: #fca5a5;
+      box-shadow: 0 0 16px rgba(239, 68, 68, 0.9);
+    }
+
+    .led-light.active.yellow {
+      background: #eab308;
+      border-color: #fef08a;
+      box-shadow: 0 0 16px rgba(234, 179, 8, 0.9);
+    }
+
+    .led-light.active.green {
+      background: #22c55e;
+      border-color: #86efac;
+      box-shadow: 0 0 16px rgba(34, 197, 94, 0.9);
+    }
+
+    .led-label {
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .hardware-metrics {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.5rem;
+      font-size: 0.75rem;
+    }
+
+    .hw-metric-item {
+      background: rgba(0,0,0,0.2);
+      padding: 0.4rem 0.5rem;
+      border-radius: 4px;
+      border: 1px solid rgba(255,255,255,0.05);
+    }
+
+    .hw-metric-item span {
+      display: block;
+      color: var(--text-muted);
+      font-size: 0.68rem;
+    }
+
+    .hw-metric-item strong {
+      color: var(--text-main);
+      font-size: 0.85rem;
+    }
+
+    /* Trust Gauge */
+    .trust-gauge-container {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .trust-score-display {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+
+    .trust-num {
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: var(--accent-green);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .trust-bar-bg {
+      height: 10px;
+      background: #0f172a;
+      border-radius: 5px;
+      overflow: hidden;
+      border: 1px solid var(--border-color);
+      position: relative;
+    }
+
+    .trust-bar-fill {
+      height: 100%;
+      width: 95%;
+      background: linear-gradient(90deg, #ef4444, #eab308, #22c55e);
+      border-radius: 5px;
+      transition: width 0.3s ease;
+    }
+
+    .sub-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.5rem;
+      margin-top: 0.5rem;
+    }
+
+    .sub-metric-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 0.5rem;
+      text-align: center;
+    }
+
+    .sub-metric-card .title {
+      font-size: 0.65rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .sub-metric-card .val {
+      font-size: 0.9rem;
+      font-weight: 700;
+      margin-top: 0.2rem;
+    }
+
+    /* Benchmark Table */
+    .benchmark-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.75rem;
+    }
+
+    .benchmark-table th {
+      text-align: left;
+      padding: 0.4rem 0.5rem;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border-color);
+      font-weight: 600;
+    }
+
+    .benchmark-table td {
+      padding: 0.45rem 0.5rem;
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+    }
+
+    .benchmark-table tr.highlight td {
+      background: rgba(34, 197, 94, 0.08);
+      color: #86efac;
+      font-weight: 600;
+    }
+
+    footer {
+      background: var(--bg-secondary);
+      border-top: 1px solid var(--border-color);
+      padding: 0.75rem 2rem;
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-title">
+      <h1>Trust-Aware Self-Healing Graph Neural Traffic Control</h1>
+      <p>Multi-Intersection Simulation & Hardware-in-the-Loop Edge Telemetry</p>
+    </div>
+    <div class="header-links">
+      <span class="badge">GAT Architecture</span>
+      <span class="badge">Temperature Calibration</span>
+      <span class="badge">ESP32 Watchdog</span>
+      <a href="https://github.com/archisha1234/Traffic-Signal-Optimization" target="_blank" class="btn-github">GitHub Repository</a>
+    </div>
+  </header>
+
+  <main>
+    <!-- Left Column: Interactive Simulation -->
+    <section class="simulation-panel">
+      <div class="canvas-card">
+        <div class="canvas-header">
+          <h2>Microscopic Network Grid (SUMO Model: 4 Junctions)</h2>
+          <span id="systemStatusPill" class="status-pill status-safe">GAT Optimal Control</span>
+        </div>
+        <canvas id="simCanvas" width="900" height="480"></canvas>
+      </div>
+
+      <div class="phase-controls">
+        <div class="phase-timeline">
+          <button class="phase-btn active" onclick="setPhase(1)">Phase 1<br><span style="font-size:0.65rem">Baseline GAT</span></button>
+          <button class="phase-btn" onclick="setPhase(2)">Phase 2<br><span style="font-size:0.65rem">Sensor Blackout</span></button>
+          <button class="phase-btn" onclick="setPhase(3)">Phase 3<br><span style="font-size:0.65rem">Link Severed</span></button>
+          <button class="phase-btn" onclick="setPhase(4)">Phase 4<br><span style="font-size:0.65rem">Congestion Surge</span></button>
+          <button class="phase-btn" onclick="setPhase(5)">Phase 5<br><span style="font-size:0.65rem">Restoration</span></button>
+        </div>
+
+        <div id="phaseDescription" class="phase-desc">
+          <strong>Phase 1:</strong> All 4 intersections operate under centralized GAT control with calibrated temperature scaling. Trust scores remain optimal (T ≈ 0.98).
+        </div>
+
+        <div class="playback-bar">
+          <button id="playPauseBtn" class="play-btn" onclick="togglePlayback()">
+            <span id="playIcon">⏸</span> Pause Auto
+          </button>
+          <span style="font-size:0.75rem; color:var(--text-muted);">
+            Simulation Time: <strong id="simClock" style="color:var(--text-main);">00:12s</strong>
+          </span>
+          <button id="handTestBtn" class="action-btn-hand" onclick="triggerHandTest()" style="display:none;">
+            Simulate Ultrasonic Hand Sensor (< 22cm)
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Column: Edge Telemetry & Trust Analytics -->
+    <aside class="telemetry-sidebar">
+      <!-- Hardware in the loop node -->
+      <div class="card">
+        <div class="card-title">
+          <span>ESP32 Hardware Node (J19)</span>
+          <span id="hwLinkBadge" style="color:var(--accent-green); font-size:0.7rem;">● UART ONLINE</span>
+        </div>
+        <div class="hardware-box">
+          <div class="led-row">
+            <div class="led-indicator">
+              <div id="ledRed" class="led-light red"></div>
+              <span class="led-label">RED (25)</span>
+            </div>
+            <div class="led-indicator">
+              <div id="ledYellow" class="led-light yellow"></div>
+              <span class="led-label">YEL (26)</span>
+            </div>
+            <div class="led-indicator">
+              <div id="ledGreen" class="led-light green active"></div>
+              <span class="led-label">GRN (27)</span>
+            </div>
+          </div>
+          <div class="hardware-metrics">
+            <div class="hw-metric-item">
+              <span>Operating Mode</span>
+              <strong id="hwMode">CENTRAL_GAT</strong>
+            </div>
+            <div class="hw-metric-item">
+              <span>UART Trigger</span>
+              <strong id="hwUartTrigger">'G' (Fast)</strong>
+            </div>
+            <div class="hw-metric-item">
+              <span>HC-SR04 Distance</span>
+              <strong id="hwDistance">84.2 cm</strong>
+            </div>
+            <div class="hw-metric-item">
+              <span>Local Pressure</span>
+              <strong id="hwPressure">1 veh</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Trust Supervisor -->
+      <div class="card">
+        <div class="card-title">
+          <span>Trust Supervisor (Node J19)</span>
+          <span id="trustSafetyLabel" style="color:var(--accent-green); font-size:0.7rem;">OPTIMAL</span>
+        </div>
+        <div class="trust-gauge-container">
+          <div class="trust-score-display">
+            <span style="font-size:0.8rem; color:var(--text-muted);">Composite Metric T<sub>i</sub></span>
+            <span id="trustValueText" class="trust-num">0.98</span>
+          </div>
+          <div class="trust-bar-bg">
+            <div id="trustBarFill" class="trust-bar-fill" style="width: 98%;"></div>
+          </div>
+          <div class="sub-metrics">
+            <div class="sub-metric-card">
+              <div class="title">Entropy Ĥ</div>
+              <div id="metricEntropy" class="val" style="color:var(--accent-blue);">0.12</div>
+            </div>
+            <div class="sub-metric-card">
+              <div class="title">Sensor Plaus</div>
+              <div id="metricSensor" class="val" style="color:var(--accent-green);">1.00</div>
+            </div>
+            <div class="sub-metric-card">
+              <div class="title">Act Drift</div>
+              <div id="metricDrift" class="val" style="color:var(--accent-green);">0.04</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Empirical Ablation -->
+      <div class="card">
+        <div class="card-title">
+          <span>Simulation Benchmarks (1800s)</span>
+        </div>
+        <table class="benchmark-table">
+          <thead>
+            <tr>
+              <th>Controller</th>
+              <th>Avg Delay</th>
+              <th>Throughput</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>E1: Unprotected GAT</td>
+              <td>162.55s</td>
+              <td>1,545</td>
+            </tr>
+            <tr>
+              <td>E2: Timeout Only</td>
+              <td>181.23s</td>
+              <td>1,575</td>
+            </tr>
+            <tr>
+              <td>E3: Uncertainty Aware</td>
+              <td>148.90s</td>
+              <td>1,549</td>
+            </tr>
+            <tr>
+              <td>E4: Sensor Recon</td>
+              <td>153.19s</td>
+              <td>1,550</td>
+            </tr>
+            <tr class="highlight">
+              <td>E5: Ours (Self-Healing)</td>
+              <td>146.80s</td>
+              <td>1,573</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </aside>
+  </main>
+
+  <footer>
+    Trust-Aware Self-Healing Graph Neural Traffic Control under AI Uncertainty and Communication Failures &bull; Developed by Archisha Paul &bull; Built with PyTorch & Eclipse SUMO
+  </footer>
+
+  <script>
+    // Canvas & Simulation Setup
+    const canvas = document.getElementById("simCanvas");
+    const ctx = canvas.getContext("2d");
+
+    let currentPhase = 1;
+    let simTime = 12;
+    let isPlaying = true;
+    let handTriggerActive = false;
+
+    // Junctions Layout & Signal States (ns = North-South, ew = East-West)
+    const nodes = {
+      J16: { x: 260, y: 140, name: "J16 (NW)", ns: "G", ew: "R", queue: 0 },
+      J15: { x: 640, y: 140, name: "J15 (NE)", ns: "R", ew: "G", queue: 0 },
+      J19: { x: 260, y: 340, name: "J19 (HIL ESP32)", ns: "G", ew: "R", queue: 0, isHardware: true },
+      J20: { x: 640, y: 340, name: "J20 (SE)", ns: "R", ew: "G", queue: 0 }
+    };
+
+    // Realistic Microscopic Lane Definitions
+    // type: "H+" (eastbound), "H-" (westbound), "V+" (southbound), "V-" (northbound)
+    const lanes = [
+      { id: "top_EB", type: "H+", y: 152, stoplines: [{ x: 215, node: "J16", dir: "ew" }, { x: 595, node: "J15", dir: "ew" }] },
+      { id: "top_WB", type: "H-", y: 128, stoplines: [{ x: 685, node: "J15", dir: "ew" }, { x: 305, node: "J16", dir: "ew" }] },
+      { id: "bot_EB", type: "H+", y: 352, stoplines: [{ x: 215, node: "J19", dir: "ew" }, { x: 595, node: "J20", dir: "ew" }] },
+      { id: "bot_WB", type: "H-", y: 328, stoplines: [{ x: 685, node: "J20", dir: "ew" }, { x: 305, node: "J19", dir: "ew" }] },
+      { id: "left_SB", type: "V+", x: 272, stoplines: [{ y: 95, node: "J16", dir: "ns" }, { y: 295, node: "J19", dir: "ns" }] },
+      { id: "left_NB", type: "V-", x: 248, stoplines: [{ y: 385, node: "J19", dir: "ns" }, { y: 185, node: "J16", dir: "ns" }] },
+      { id: "right_SB", type: "V+", x: 652, stoplines: [{ y: 95, node: "J15", dir: "ns" }, { y: 295, node: "J20", dir: "ns" }] },
+      { id: "right_NB", type: "V-", x: 628, stoplines: [{ y: 385, node: "J20", dir: "ns" }, { y: 185, node: "J15", dir: "ns" }] }
+    ];
+
+    // Vehicles strictly bounded to lanes
+    const vehicles = [];
+    const carColors = ["#38bdf8", "#f97316", "#e2e8f0", "#94a3b8", "#3b82f6"];
+
+    lanes.forEach(lane => {
+      // 3 to 4 vehicles per lane initially staggered
+      const count = (lane.id === "left_SB") ? 4 : 3;
+      for (let i = 0; i < count; i++) {
+        let pos = (lane.type.startsWith("H")) ? (50 + i * 220) : (40 + i * 110);
+        vehicles.push({
+          lane: lane,
+          pos: pos,
+          speed: 1.6 + Math.random() * 0.4,
+          color: carColors[Math.floor(Math.random() * carColors.length)],
+          isStopped: false
+        });
+      }
+    });
+
+    const phaseDescriptions = {
+      1: "<strong>Phase 1:</strong> All 4 intersections operate under centralized GAT control with calibrated temperature scaling. Trust scores remain optimal (T ≈ 0.98).",
+      2: "<strong>Phase 2 (Sensor Blackout):</strong> Sensor failure injected at Node J19. Trust drops to intermediate zone (0.48). Topological K-hop neighbor reconstruction activates to synthesize missing features.",
+      3: "<strong>Phase 3 (Link Severed & Edge Fallback):</strong> Communication severed at J19. Fast watchdog expires (1.0s). ESP32 enters local Max-Pressure fallback. Click the button to test ultrasonic sensor trigger!",
+      4: "<strong>Phase 4 (Congestion Surge):</strong> Sudden network-wide influx. GAT dynamically reallocates green splits across corridor to balance boundary queues.",
+      5: "<strong>Phase 5 (Restoration):</strong> Communication restored; sensors validated. Trust score recovers to 0.96; centralized GAT gracefully resumes network coordination."
+    };
+
+    function setPhase(p) {
+      currentPhase = p;
+      document.querySelectorAll(".phase-btn").forEach((btn, idx) => {
+        btn.classList.toggle("active", idx + 1 === p);
+      });
+      document.getElementById("phaseDescription").innerHTML = phaseDescriptions[p];
+      
+      const handBtn = document.getElementById("handTestBtn");
+      handBtn.style.display = (p === 3) ? "block" : "none";
+
+      updateTelemetry();
+    }
+
+    function togglePlayback() {
+      isPlaying = !isPlaying;
+      document.getElementById("playIcon").textContent = isPlaying ? "⏸" : "▶";
+      document.getElementById("playPauseBtn").innerHTML = isPlaying ? "<span>⏸</span> Pause Auto" : "<span>▶</span> Play Auto";
+    }
+
+    function triggerHandTest() {
+      handTriggerActive = true;
+      document.getElementById("hwDistance").textContent = "8.4 cm (TRIGGER)";
+      document.getElementById("hwPressure").textContent = "4 veh (HIGH)";
+      nodes.J19.ns = "G";
+      nodes.J19.ew = "R";
+      updateHardwareLeds("G");
+      
+      setTimeout(() => {
+        handTriggerActive = false;
+        document.getElementById("hwDistance").textContent = "84.2 cm";
+        document.getElementById("hwPressure").textContent = "1 veh";
+      }, 5000);
+    }
+
+    function updateHardwareLeds(state) {
+      document.getElementById("ledRed").classList.toggle("active", state === "R");
+      document.getElementById("ledYellow").classList.toggle("active", state === "Y");
+      document.getElementById("ledGreen").classList.toggle("active", state === "G");
+    }
+
+    function updateTelemetry() {
+      const statusPill = document.getElementById("systemStatusPill");
+      const trustVal = document.getElementById("trustValueText");
+      const trustBar = document.getElementById("trustBarFill");
+      const trustLabel = document.getElementById("trustSafetyLabel");
+      const hwBadge = document.getElementById("hwLinkBadge");
+      const hwMode = document.getElementById("hwMode");
+      const hwTrigger = document.getElementById("hwUartTrigger");
+      const entropy = document.getElementById("metricEntropy");
+      const plaus = document.getElementById("metricSensor");
+      const drift = document.getElementById("metricDrift");
+
+      if (currentPhase === 1) {
+        statusPill.className = "status-pill status-safe";
+        statusPill.textContent = "GAT Optimal Control";
+        trustVal.textContent = "0.98";
+        trustVal.style.color = "var(--accent-green)";
+        trustBar.style.width = "98%";
+        trustLabel.textContent = "OPTIMAL";
+        trustLabel.style.color = "var(--accent-green)";
+        hwBadge.textContent = "● UART ONLINE";
+        hwBadge.style.color = "var(--accent-green)";
+        hwMode.textContent = "CENTRAL_GAT";
+        hwTrigger.textContent = "'G' (Fast)";
+        entropy.textContent = "0.12";
+        plaus.textContent = "1.00";
+        drift.textContent = "0.04";
+        nodes.J16.ns = "G"; nodes.J16.ew = "R";
+        nodes.J19.ns = "G"; nodes.J19.ew = "R";
+        nodes.J15.ns = "R"; nodes.J15.ew = "G";
+        nodes.J20.ns = "R"; nodes.J20.ew = "G";
+        updateHardwareLeds("G");
+      } else if (currentPhase === 2) {
+        statusPill.className = "status-pill status-degraded";
+        statusPill.textContent = "Self-Healing K-Hop Active";
+        trustVal.textContent = "0.52";
+        trustVal.style.color = "var(--accent-yellow)";
+        trustBar.style.width = "52%";
+        trustLabel.textContent = "DEGRADED (0.52)";
+        trustLabel.style.color = "var(--accent-yellow)";
+        hwBadge.textContent = "● UART ONLINE";
+        hwBadge.style.color = "var(--accent-green)";
+        hwMode.textContent = "GAT_RECONSTRUCT";
+        hwTrigger.textContent = "'Y' -> 'G'";
+        entropy.textContent = "0.64";
+        plaus.textContent = "0.20";
+        drift.textContent = "0.28";
+        nodes.J19.ns = "Y"; nodes.J19.ew = "R";
+        updateHardwareLeds("Y");
+      } else if (currentPhase === 3) {
+        statusPill.className = "status-pill status-fallback";
+        statusPill.textContent = "Edge Max-Pressure Fallback";
+        trustVal.textContent = "0.18";
+        trustVal.style.color = "var(--accent-red)";
+        trustBar.style.width = "18%";
+        trustLabel.textContent = "WATCHDOG TRIPPED";
+        trustLabel.style.color = "var(--accent-red)";
+        hwBadge.textContent = "✕ LINK SEVERED";
+        hwBadge.style.color = "var(--accent-red)";
+        hwMode.textContent = "EDGE_FALLBACK (MP)";
+        hwTrigger.textContent = "LOCAL_HC-SR04";
+        entropy.textContent = "0.91";
+        plaus.textContent = "0.00";
+        drift.textContent = "0.85";
+        if (!handTriggerActive) {
+          nodes.J19.ns = "R"; nodes.J19.ew = "G";
+          updateHardwareLeds("R");
+        }
+      } else if (currentPhase === 4) {
+        statusPill.className = "status-pill status-safe";
+        statusPill.textContent = "GAT Congestion Adaptation";
+        trustVal.textContent = "0.91";
+        trustVal.style.color = "var(--accent-green)";
+        trustBar.style.width = "91%";
+        trustLabel.textContent = "HIGH DEMAND";
+        trustLabel.style.color = "var(--accent-green)";
+        hwBadge.textContent = "● UART ONLINE";
+        hwBadge.style.color = "var(--accent-green)";
+        hwMode.textContent = "CENTRAL_GAT";
+        hwTrigger.textContent = "'G' (Surge)";
+        entropy.textContent = "0.38";
+        plaus.textContent = "0.98";
+        drift.textContent = "0.10";
+        nodes.J19.ns = "G"; nodes.J19.ew = "R";
+        updateHardwareLeds("G");
+      } else if (currentPhase === 5) {
+        statusPill.className = "status-pill status-safe";
+        statusPill.textContent = "System Restored Normalcy";
+        trustVal.textContent = "0.97";
+        trustVal.style.color = "var(--accent-green)";
+        trustBar.style.width = "97%";
+        trustLabel.textContent = "OPTIMAL";
+        trustLabel.style.color = "var(--accent-green)";
+        hwBadge.textContent = "● UART ONLINE";
+        hwBadge.style.color = "var(--accent-green)";
+        hwMode.textContent = "CENTRAL_GAT";
+        hwTrigger.textContent = "'G' (Synced)";
+        entropy.textContent = "0.15";
+        plaus.textContent = "1.00";
+        drift.textContent = "0.03";
+        nodes.J19.ns = "G"; nodes.J19.ew = "R";
+        updateHardwareLeds("G");
+      }
+    }
+
+    // Canvas Rendering Loop
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Draw Roads
+      ctx.fillStyle = "#1e293b";
+      // Horizontal corridors
+      ctx.fillRect(40, 115, 820, 50);
+      ctx.fillRect(40, 315, 820, 50);
+      // Vertical corridors
+      ctx.fillRect(235, 20, 50, 440);
+      ctx.fillRect(615, 20, 50, 440);
+
+      // Road lane markings
+      ctx.strokeStyle = "#475569";
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([8, 8]);
+      ctx.beginPath();
+      ctx.moveTo(40, 140); ctx.lineTo(860, 140);
+      ctx.moveTo(40, 340); ctx.lineTo(860, 340);
+      ctx.moveTo(260, 20); ctx.lineTo(260, 460);
+      ctx.moveTo(640, 20); ctx.lineTo(640, 460);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Graph Neural Network Communication Edges
+      ctx.lineWidth = 2;
+      const links = [
+        [nodes.J16, nodes.J15],
+        [nodes.J16, nodes.J19],
+        [nodes.J15, nodes.J20],
+        [nodes.J19, nodes.J20]
+      ];
+      
+      links.forEach(([n1, n2]) => {
+        ctx.beginPath();
+        ctx.moveTo(n1.x, n1.y);
+        ctx.lineTo(n2.x, n2.y);
+        if (currentPhase === 3 && (n1 === nodes.J19 || n2 === nodes.J19)) {
+          ctx.strokeStyle = "rgba(239, 68, 68, 0.4)"; // Severed red
+          ctx.setLineDash([4, 6]);
+        } else if (currentPhase === 2 && (n1 === nodes.J19 || n2 === nodes.J19)) {
+          ctx.strokeStyle = "rgba(234, 179, 8, 0.65)"; // Reconstructing yellow
+          ctx.setLineDash([6, 4]);
+        } else {
+          ctx.strokeStyle = "rgba(56, 189, 248, 0.45)"; // Normal cyan
+          ctx.setLineDash([]);
+        }
+        ctx.stroke();
+        ctx.setLineDash([]);
+      });
+
+      // Update & Draw Vehicles Strictly Confined to Lanes
+      vehicles.forEach(v => {
+        let shouldStop = false;
+        const lane = v.lane;
+
+        if (isPlaying) {
+          // 1. Check stoplines for traffic signal
+          lane.stoplines.forEach(sl => {
+            const node = nodes[sl.node];
+            const signal = node[sl.dir]; // "G", "Y", "R"
+            
+            if (signal === "R" || signal === "Y") {
+              const stopCoord = (lane.type.startsWith("H")) ? sl.x : sl.y;
+              let distToStop = 999;
+              
+              if (lane.type === "H+") distToStop = stopCoord - v.pos;
+              else if (lane.type === "H-") distToStop = v.pos - stopCoord;
+              else if (lane.type === "V+") distToStop = stopCoord - v.pos;
+              else if (lane.type === "V-") distToStop = v.pos - stopCoord;
+
+              // Stop within stop zone [0px, 45px] before the intersection
+              if (distToStop > 0 && distToStop < 45) {
+                shouldStop = true;
+              }
+            }
+          });
+
+          // 2. Car following model (queue behind vehicle ahead)
+          vehicles.forEach(other => {
+            if (other !== v && other.lane === v.lane) {
+              let distAhead = 999;
+              if (lane.type === "H+" || lane.type === "V+") distAhead = other.pos - v.pos;
+              else distAhead = v.pos - other.pos;
+
+              if (distAhead > 0 && distAhead < 30) {
+                shouldStop = true;
+              }
+            }
+          });
+
+          v.isStopped = shouldStop;
+
+          // Advance position along lane
+          if (!shouldStop) {
+            const speed = (currentPhase === 4) ? v.speed * 1.3 : v.speed;
+            if (lane.type === "H+" || lane.type === "V+") {
+              v.pos += speed;
+              const maxPos = lane.type.startsWith("H") ? 870 : 470;
+              const minPos = lane.type.startsWith("H") ? 30 : 15;
+              if (v.pos > maxPos) v.pos = minPos;
+            } else {
+              v.pos -= speed;
+              const maxPos = lane.type.startsWith("H") ? 870 : 470;
+              const minPos = lane.type.startsWith("H") ? 30 : 15;
+              if (v.pos < minPos) v.pos = maxPos;
+            }
+          }
+        }
+
+        // Render vehicle body
+        let vx, vy, w, h;
+        if (lane.type === "H+" || lane.type === "H-") {
+          vx = v.pos;
+          vy = lane.y;
+          w = 16;
+          h = 9;
+        } else {
+          vx = lane.x;
+          vy = v.pos;
+          w = 9;
+          h = 16;
+        }
+
+        // Car chassis
+        ctx.fillStyle = v.color;
+        ctx.beginPath();
+        if (ctx.roundRect) {
+          ctx.roundRect(vx - w/2, vy - h/2, w, h, 2);
+        } else {
+          ctx.rect(vx - w/2, vy - h/2, w, h);
+        }
+        ctx.fill();
+
+        // Windshield
+        ctx.fillStyle = "#0f172a";
+        if (lane.type.startsWith("H")) {
+          ctx.fillRect(vx - 2, vy - 3, 4, 6);
+          // Headlights
+          ctx.fillStyle = "#fef08a";
+          const headX = (lane.type === "H+") ? vx + 6 : vx - 8;
+          ctx.fillRect(headX, vy - 3, 2, 2);
+          ctx.fillRect(headX, vy + 1, 2, 2);
+          // Tail brake lights
+          if (v.isStopped) {
+            ctx.fillStyle = "#ef4444";
+            const tailX = (lane.type === "H+") ? vx - 8 : vx + 6;
+            ctx.fillRect(tailX, vy - 3, 2, 2);
+            ctx.fillRect(tailX, vy + 1, 2, 2);
+          }
+        } else {
+          ctx.fillRect(vx - 3, vy - 2, 6, 4);
+          // Headlights
+          ctx.fillStyle = "#fef08a";
+          const headY = (lane.type === "V+") ? vy + 6 : vy - 8;
+          ctx.fillRect(vx - 3, headY, 2, 2);
+          ctx.fillRect(vx + 1, headY, 2, 2);
+          // Tail brake lights
+          if (v.isStopped) {
+            ctx.fillStyle = "#ef4444";
+            const tailY = (lane.type === "V+") ? vy - 8 : vy + 6;
+            ctx.fillRect(vx - 3, tailY, 2, 2);
+            ctx.fillRect(vx + 1, tailY, 2, 2);
+          }
+        }
+      });
+
+      // Draw Intersections & Dual-Direction Signal Lights
+      Object.keys(nodes).forEach(k => {
+        const n = nodes[k];
+        
+        // Junction Box
+        ctx.fillStyle = n.isHardware ? "#1e1b4b" : "#0f172a";
+        ctx.strokeStyle = n.isHardware ? "#818cf8" : "#334155";
+        ctx.lineWidth = n.isHardware ? 3 : 2;
+        ctx.fillRect(n.x - 36, n.y - 36, 72, 72);
+        ctx.strokeRect(n.x - 36, n.y - 36, 72, 72);
+
+        // Signal Light Colors
+        const nsColor = (n.ns === "G") ? "#22c55e" : (n.ns === "Y" ? "#eab308" : "#ef4444");
+        const ewColor = (n.ew === "G") ? "#22c55e" : (n.ew === "Y" ? "#eab308" : "#ef4444");
+
+        // North-South signal heads (top and bottom of box)
+        ctx.fillStyle = nsColor;
+        ctx.beginPath();
+        ctx.arc(n.x, n.y - 20, 5, 0, Math.PI * 2);
+        ctx.arc(n.x, n.y + 20, 5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // East-West signal heads (left and right of box)
+        ctx.fillStyle = ewColor;
+        ctx.beginPath();
+        ctx.arc(n.x - 20, n.y, 5, 0, Math.PI * 2);
+        ctx.arc(n.x + 20, n.y, 5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Junction Label
+        ctx.fillStyle = "#f8fafc";
+        ctx.font = "bold 11px -apple-system, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(n.name, n.x, n.y - 44);
+
+        if (n.isHardware) {
+          ctx.fillStyle = "#a5b4fc";
+          ctx.font = "9px sans-serif";
+          ctx.fillText("HIL ESP32 NODE", n.x, n.y + 48);
+        }
+      });
+
+      requestAnimationFrame(draw);
+    }
+
+    // Auto advance clock
+    setInterval(() => {
+      if (isPlaying) {
+        simTime++;
+        const mins = String(Math.floor(simTime / 60)).padStart(2, "0");
+        const secs = String(simTime % 60).padStart(2, "0");
+        document.getElementById("simClock").textContent = `${mins}:${secs}s`;
+
+        // Cycle through phases every 18 seconds in auto mode
+        if (simTime % 22 === 0) {
+          let nextP = (currentPhase % 5) + 1;
+          setPhase(nextP);
+        }
+      }
+    }, 1000);
+
+    // Initial trigger
+    setPhase(1);
+    draw();
+  </script>
+</body>
+</html>
